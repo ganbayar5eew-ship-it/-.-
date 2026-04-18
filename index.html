@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Даалгаврын сан</title>
+    <style>
+        /* Чиний өмнөх гоё дизайн - Хэвээрээ байгаа */
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { color: #2d3436; font-size: 28px; margin-bottom: 5px; }
+        p { color: #636e72; font-size: 14px; margin-bottom: 20px; }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 25px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        li {
+            background: white;
+            margin: 12px 0;
+            padding: 15px;
+            border-left: 6px solid #6c5ce7;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        li:hover {
+            transform: scale(1.03);
+            background: #f8f9fa;
+        }
+
+        .task-text {
+            flex-grow: 1;
+            text-align: left;
+            font-weight: 500;
+            color: #2d3436;
+            text-decoration: none;
+        }
+
+        .delete-btn {
+            background: #ff7675;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .add-btn {
+            background: linear-gradient(to right, #6c5ce7, #a29bfe);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            width: 100%;
+            box-shadow: 0 10px 20px rgba(108, 92, 231, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-3px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Даалгаврын сан</h1>
+        <p>Багш, сурагчдын холбоос</p>
+        <hr>
+        <h3>Өнөөдрийн даалгаврууд:</h3>
+        <ul id="task-list"></ul>
+        <button class="add-btn" onclick="addNewTask()">Шинэ даалгавар нэмэх</button>
+    </div>
+
+<script>
+    const taskList = document.getElementById('task-list');
+    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+    let isAdmin = false;
+
+    // Даалгавруудыг харуулах
+    function renderTasks() {
+        taskList.innerHTML = "";
+        tasks.forEach((taskObj, index) => {
+            const li = document.createElement('li');
+            
+            // Текст болон линк
+            let content = taskObj.link 
+                ? `<a href="${taskObj.link}" target="_blank" class="task-text">📌 ${taskObj.text} 🔗</a>`
+                : `<span class="task-text">📌 ${taskObj.text}</span>`;
+
+            // Устгах товч (Зөвхөн админ горимд)
+            let deleteBtn = isAdmin 
+                ? `<button class="delete-btn" onclick="deleteTask(${index})">Устгах</button>` 
+                : "";
+
+            li.innerHTML = content + deleteBtn;
+            taskList.appendChild(li);
+        });
+    }
+
+    // Шинэ даалгавар нэмэх - Энэ функц одоо баталгаатай ажиллана
+    function addNewTask() {
+        let text = prompt("Даалгаврын нэр оруулна уу:");
+        if (text) {
+            let link = prompt("Файлын линк оруулна уу (Байхгүй бол хоосон орхи):");
+            tasks.push({ text: text, link: link });
+            saveAndRefresh();
+        }
+    }
+
+    // Устгах функц
+    function deleteTask(index) {
+        if(confirm("Устгах уу?")) {
+            tasks.splice(index, 1);
+            saveAndRefresh();
+        }
+    }
+
+    // Хадгалах
+    function saveAndRefresh() {
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+        renderTasks();
+    }
+
+    // Нууц үг шалгах (Гар дээрээс 'a' дарахад)
+    document.addEventListener('keydown', (e) => {
+        if (e.key.toLowerCase() === 'a') {
+            let pass = prompt("Нууц үг оруулна уу:");
+            if (pass === "1234") {
+                isAdmin = !isAdmin;
+                alert(isAdmin ? "Багшийн горим идэвхжлээ" : "Сурагчийн горимд шилжлээ");
+                renderTasks();
+            } else {
+                alert("Нууц үг буруу!");
+            }
+        }
+    });
+
+    // Эхний байдлаар зурах
+    renderTasks();
+</script>
+
+</body>
+</html>
